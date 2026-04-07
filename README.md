@@ -9,6 +9,49 @@ Overview
 PyTorch implementation of our paper "Attention-based Deep Multiple Instance Learning":
 * Ilse, M., Tomczak, J. M., & Welling, M. (2018). Attention-based Deep Multiple Instance Learning. arXiv preprint arXiv:1802.04712. [link](https://arxiv.org/pdf/1802.04712.pdf).
 
+How the Model Works (Quick Explanation)
+---------------------------------------
+
+This repository implements Multiple Instance Learning (MIL) on MNIST bags.
+Each training sample is a **bag** of digit images with variable size `K`.
+
+- A bag is labeled `1` if at least one instance is the target digit (default: `9`), otherwise `0`.
+- The model predicts only the **bag-level label** and learns which instances matter via attention weights.
+
+Model Architecture
+------------------
+
+For each instance `x_i` in a bag:
+
+1. **Feature extractor (modified LeNet-5)**
+   - `Conv2d(1, 20, kernel=5)` -> ReLU -> MaxPool
+   - `Conv2d(20, 50, kernel=5)` -> ReLU -> MaxPool
+   - Flatten -> `Linear(50*4*4, 500)` -> ReLU
+   - Output feature vector `h_i in R^500`
+
+2. **Attention pooling over all bag instances**
+   - **Attention** model: `a_i = softmax(w^T tanh(V h_i))`
+   - **Gated Attention** model: `a_i = softmax(w^T (tanh(V h_i) ⊙ sigmoid(U h_i)))`
+   - Bag representation: `z = Σ_i a_i h_i`
+
+3. **Bag classifier**
+   - `Linear(500, 1)` -> Sigmoid
+   - Outputs bag probability `P(Y=1 | bag)`
+
+Training Objective
+------------------
+
+- Loss: negative log-likelihood (binary cross-entropy on bag label)
+- Optimizer: Adam
+- Reported metrics: bag-level loss and classification error
+
+Presentation-Friendly Pipeline
+------------------------------
+
+`Bag of images` -> `CNN feature extractor per instance` -> `Attention weights across instances` -> `Weighted sum (bag embedding)` -> `Sigmoid bag classifier`
+
+This makes the model interpretable: the attention values indicate which instances in a bag contributed most to the final decision.
+
 
 Installation
 ------------
