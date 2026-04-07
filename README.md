@@ -21,6 +21,10 @@ Each training sample is a **bag** of digit images with variable size `K`.
 Model Architecture
 ------------------
 
+![Attention-based Deep MIL Architecture](abmil-model-architecture.jpg)
+
+Architecture figure for quick presentation of the instance-level feature extraction and bag-level attention pooling flow.
+
 For each instance `x_i` in a bag:
 
 1. **Feature extractor (modified LeNet-5)**
